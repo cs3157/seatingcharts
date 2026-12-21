@@ -23,9 +23,11 @@ A collection of scripts to produce a randomized set of seating assignments.
     -   `assign_first` can be used for students who need special accomodations, or those with past exam ADI concerns whom we want to keep an eye on.
     -   `assign_last` can be used for students who are unlikely to arrive, such as students with ODS/CARDS accomodations or some other reason to be absent.
 
-4. Run `./go_brr.py rooms roster_filename.csv`
+If you want to put some students in certain rooms, make a file in the same format as `out/demo/assign-room.txt`. Then use the `go_brr.py` with the `--assign-room`.
 
-5. Profit! The output can be found in `out/` and will also be placed in `~/html/seating/`
+5. Run `./go_brr.py rooms roster_filename.csv`
+
+6. Profit! The output can be found in `out/` and will also be placed in `~/html/seating/`
 
 ## Room format
 
