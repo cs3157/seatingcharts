@@ -1,0 +1,6 @@
+Hello,
+
+You have been assigned seat %s in <ROOM>. If you require a left-handed desk, please find a TA before the exam begins to get an assignment.
+
+Best of luck!
+- The AP Teaching Staff
