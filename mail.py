@@ -49,6 +49,12 @@ parser.add_argument("-r", "--reply_to",
         default='cucs3157-tas@googlegroups.com',
         help='reply-to email address, default="cucs3157-tas@googlegroups.com"')
 
+parser.add_argument("-m", "--message",
+        type = str,
+        required=True,
+        help="body of email with %%s where the seat number gets filled in"
+        )
+
 parser.add_argument("-t", "--test_uni",
         type=str,
         default='',
@@ -87,9 +93,6 @@ if args.schedule and args.schedule > dt.now():
     subprocess.run(["at", f"now + {minutes} minutes"], input=cmd.encode(), check=True)
     sys.exit(0)
 
-#the message template, takes one variable which is replaced with the seat number
-msg = "Hello,\n\nYou have been assigned seat %s in IAB 417. If you require a left-handed desk, please find a TA before the exam begins to get an assignment.\n\nBest of luck!\n- The AP Teaching Staff"
-
 filename = args.filename
 
 file = open(filename)
@@ -109,7 +112,7 @@ next_backoff = DEFAULT_BACKOFF
 for uni, to_name, seat in students:
     if args.test_uni != '':
         # send a single test email to the TA running the script, then break
-        print(uni, msg % seat)
+        print(uni, args.message % seat)
         
         to_columbia = f"{args.test_uni}@columbia.edu"
         to_barnard = f"{args.test_uni}@barnard.edu"
@@ -121,7 +124,7 @@ for uni, to_name, seat in students:
         email["Subject"] = args.subject
         email["Reply-To"] = args.reply_to
 
-        body = msg % seat
+        body = args.message % seat
         email.attach(MIMEText(body, "plain"))
 
         text = email.as_string()
@@ -142,7 +145,7 @@ for uni, to_name, seat in students:
                 server = None
         break
 
-    print(uni, msg % seat)
+    print(uni, args.message % seat)
 
     to_columbia = f"{uni}@columbia.edu"
     to_barnard = f"{uni}@barnard.edu"
@@ -154,7 +157,7 @@ for uni, to_name, seat in students:
     email["Subject"] = args.subject
     email["Reply-To"] = args.reply_to
 
-    body = msg % seat
+    body = args.message % seat
     email.attach(MIMEText(body, "plain"))
 
     text = email.as_string()
