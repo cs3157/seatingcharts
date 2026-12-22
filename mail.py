@@ -11,6 +11,8 @@ from email.mime.text import MIMEText
 from datetime import datetime as dt
 from pathlib import Path
 import subprocess
+import math
+import shlex
 
 """
 expects a csv file with assignments of the form:
@@ -61,7 +63,7 @@ args = parser.parse_args()
 if args.schedule and args.schedule > dt.now():
     # calc delay in minutes
     time_diff = args.schedule - dt.now()
-    minutes = math.ceil(delta.total_seconds() / 60)
+    minutes = math.ceil(time_diff.total_seconds() / 60)
 
     # pass args sans schedule so we don't create an infinite loop
     filtered_args = []
