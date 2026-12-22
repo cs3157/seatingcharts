@@ -8,6 +8,9 @@ import sys
 import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from datetime import datetime as dt
+from pathlib import Path
+import subprocess
 
 """
 expects a csv file with assignments of the form:
@@ -49,10 +52,41 @@ parser.add_argument("-t", "--test_uni",
         default='',
         help='TA UNI to test-send the first assignment on the list to')
 
+parser.add_argument("--schedule",
+        type=dt.fromisoformat,
+        help='Time to send in ISO format (YYYY-MM-DDTHH:MM:SS)')
+
 args = parser.parse_args()
 
+if args.schedule and args.schedule > dt.now():
+    # calc delay in minutes
+    time_diff = args.schedule - dt.now()
+    minutes = math.ceil(delta.total_seconds() / 60)
+
+    # pass args sans schedule so we don't create an infinite loop
+    filtered_args = []
+    skip_next = False
+    for arg in sys.argv[1:]:
+        if skip_next:
+            skip_next = False
+            continue
+        if arg == "--schedule":
+            skip_next = True
+            continue
+        if arg.startswith("--schedule="):
+            continue
+        filtered_args.append(arg)
+
+    # assemble command
+    path = Path(__file__).resolve()
+    cmd = shlex.join([sys.executable, str(path), *filtered_args])
+
+    # set subprocess for future
+    subprocess.run(["at", f"now + {minutes} minutes"], input=cmd.encode(), check=True)
+    sys.exit(0)
+
 #the message template, takes one variable which is replaced with the seat number
-msg = "You are assigned seat %s."
+msg = "Hello,\n\nYou have been assigned seat %s in IAB 417. If you require a left-handed desk, please find a TA before the exam begins to get an assignment.\n\nBest of luck!\n- The AP Teaching Staff"
 
 filename = args.filename
 
