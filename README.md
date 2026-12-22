@@ -7,8 +7,8 @@ A collection of scripts to produce a randomized set of seating assignments.
 
 * `seatingchart.py` - The core of this toolset. Creates seating assignments for a single room and produces HTML output. Originally written by Chris Mulligan (clm2186) for COMS W3157 Advanced Programming.
 * `go_brr.py` - Splits a larger roster into sub-rosters, one per room, and calls `seatingchart.py` for each one. Written by XXXurxo.
-* `mail.py` - Sends individual seating assignments to students by email
-* `imagedl.py` - Downloads students’ photos. Written by Carl von Bonin and updated by Elizabeth Kushelevsky.
+* `mail.py` - Sends individual seating assignments to students by email. Updated by Elizabeth Kushelevsky.
+* `imagedl.py` - Downloads students’ photos. Written by Carl von Bonin and updated by Elizabeth.
 * `rosters.py` - This file serves both as a utility to download student rosters from Canvas and as a local library to parse roster CSV files. Files read by this script are expected to have a header specifying the `SIS Login ID` column for UNIs and the `Student` column for full names. This header will also be added to downloaded rosters. Written by Carl and updated by Elizabeth.
 
 ## Usage
@@ -28,6 +28,18 @@ If you want to put some students in certain rooms, make a file in the same forma
 5. Run `./go_brr.py rooms roster_filename.csv`
 
 6. Profit! The output can be found in `out/` and will also be placed in `~/html/seating/`
+
+### Optional last step: schedule-send reminder emails to students
+
+You can use mail.py to send individual emails to students with their seat assignment, and it now supports schedule-sending the reminder emails. This works by using the [at](https://linux.die.net/man/1/at) command to schedule a later run of the process. You can also just skip the schedule-send part to send the reminders right away.
+
+* If you haven't already, [generate a new device password](https://uniapp.cc.columbia.edu/acctmanage/devicepass). Note that this will invalidate your existing sessions, so you will need to sign in again.
+* Add this password to your CLAC account by running `export LIONMAIL_DEVICE_PASS="abcdefg"`.
+* Make a copy of `template-msg.txt` specific to each classroom. For this example, I’ll use `iab417-msg.txt`.
+* Use the test flag first to send a sample message to yourself a few minutes in the future: `./mail.py -t egk2133 --message "$(cat iab417-msg.txt)" --schedule 2026-12-22T02:26:00 -s "Your Exam 3 Seat" out/iab417/list_iab417.csv`
+    * Don’t forget that the time is the time on CLAC, in UTC-5!
+* If everything looks right, remove the test flag and set the time to the actual time you want the emails to send ex. 8 a.m. on the day of the exam. Do this for every room in use.
+* Confirm your jobs are scheduled by running `atq`.
 
 ## Room format
 
@@ -100,16 +112,6 @@ Once the script runs, it will output:
 
 *   `list_<slug>.csv`: A list of students and seats that can be fed into
     `mail.py`.
-
-
-### Emailing students their seating assignments
-
-You can now use mail.py to send individual emails to students with their seat assignment.
-
-* If you haven't already, [generate a new device password](https://uniapp.cc.columbia.edu/acctmanage/devicepass). Note that this will invalidate your existing sessions, so you will need to sign in again.
-* `export LIONMAIL_DEVICE_PASS="abcdefg"`
-* Change the name and email in the script.
-
 
 ### Adding support for new classrooms
 
